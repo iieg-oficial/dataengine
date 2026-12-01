@@ -17,9 +17,9 @@ from core.utils.secretos import leer_secreto
 
 RESOLUCIONES: tuple[int, ...] = (3, 4, 5, 6, 7, 8)
 
-CAMPOS_FECHA: tuple[str, ...] = ('fecha', 'anio', 'ano', 'fecha_hecho')
+CAMPOS_FECHA: tuple[str, ...] = ('fecha_periodo_seleccion', 'fecha', 'anio', 'ano', 'fecha_hecho')
 CAMPOS_MUNICIPIO: tuple[str, ...] = ('municipio', 'nombre_municipio', 'mun')
-CAMPOS_CLAVE_MUNICIPIO: tuple[str, ...] = ('clave_municipio', 'clave_geo')
+CAMPOS_CLAVE_MUNICIPIO: tuple[str, ...] = ('cvegeo_municipio', 'clave_municipio', 'clave_geo')
 
 RASTER_WORKSPACES = frozenset({'raster', 'lluvia', 'temperatura'})
 
