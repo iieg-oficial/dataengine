@@ -8,6 +8,15 @@ de `dataengine` es independiente del de MapaLab.
 
 ## [No publicado]
 
+### Agregado
+
+- **Periodicidad de capas servidas desde otras bases.** Nueve workspaces de GeoServer en producción (`defunciones_inegi`, `participacion_ciudadana`, `denue`, `marginacion` y otros) leen de `mapalab_vmats`, no de dataengine, y `refresh_layer_periodicity()` solo recorre su propia base: no tenían periodicidad, el visor no mostraba el control de periodo y `latest` no resolvía. El job nocturno recorre además las bases de `PERIODICITY_EXTRA_DBS` (mismo servidor y usuario) con los mismos criterios y agrega sus filas a `public.layer_periodicity`. Si una base falla, se conservan sus filas de la corrida anterior.
+
+### Cambiado
+
+- `refresh_layer_periodicity()` solo borra las filas de esquemas que existen en dataengine; las de las bases extra las administra el job. Si un esquema existe en ambas, manda dataengine.
+- Variable nueva obligatoria en el `.env`: `PERIODICITY_EXTRA_DBS` (puede ir vacía). En producción, `mapalab_vmats`.
+
 ## [1.51.2] - 2026-12-01
 
 ### Corregido

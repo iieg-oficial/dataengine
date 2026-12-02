@@ -123,6 +123,7 @@ services:
       MAPALAB_AO_ACCESS_KEY_FILE: /run/secrets/dataengine_mapalab_ao_access_key
       MAPALAB_AO_SECRET_KEY_FILE: /run/secrets/dataengine_mapalab_ao_secret_key
       GEOSERVER_URL: ${GEOSERVER_URL:?}
+      PERIODICITY_EXTRA_DBS: ${PERIODICITY_EXTRA_DBS?}
     secrets:
       - dataengine_postgres_password
       - dataengine_mapalab_ao_access_key
