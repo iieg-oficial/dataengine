@@ -6,6 +6,24 @@ El formato esta basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.
 y este proyecto se adhiere a [Versionado Semantico](https://semver.org/lang/es/). El versionado
 de `dataengine` es independiente del de MapaLab.
 
+## [No publicado]
+
+## [1.51.2] - 2026-12-01
+
+### Corregido
+
+- **Nombres del contrato del ETL en la clave de municipio y la fecha.** Producción los renombró a mano entre el 2026-09-25 y el 2026-11-20 y el repo seguía describiendo los viejos. La `0061_cvegeo_municipio` deja una base vieja igual a producción y no hace nada donde ya están: `clave_geo`, `clave_municipio`, `cvegeo` y `cve_region` pasan a `cvegeo_municipio` / `cvegeo_region` en doce tablas de `mapa_base`, `economia`, `recursos_y_calidad_de_vida`, `salud` y `seguridad_y_proteccion_ciudadana`; las generadas de `cabeceras_municipales` y `espacios_publicos_y_lugares_recreativos` quedan planas; `limite_municipal` gana `cuadernillos`, y las 82 vistas materializadas temáticas publican `fecha_periodo_seleccion`, `cve_ent` y `cvegeo_municipio`. Las 27 que no traían la clave se reconstruyen con el join de producción. `mapalab.municipios` sigue exponiendo `clave_geo`.
+- `scripts/optimize_delitos_views.sql` con los nombres nuevos.
+- El precálculo del hexbin reconoce `fecha_periodo_seleccion` y `cvegeo_municipio`.
+
+## [1.51.1] - 2026-11-23
+
+### Cambiado
+
+- Imágenes base a Python 3.15 y Node 26. En jobs, `psycopg2-binary` 2.9.13 y `h3` 4.5.1, las primeras con ruedas para 3.15.
+- Proxy del socket de Docker en `dhi.io/nginx:1.31.9-alpine3.24`, la imagen hardened de mainline, en lugar de `nginx:1.30.6-alpine`.
+- PostGIS 3.7 (`postgis/postgis:18-3.7-alpine`) en la primaria y en el respaldo. Tras el deploy, `ALTER EXTENSION postgis UPDATE`.
+
 ## [1.51.0] - 2026-11-19
 
 ### Eliminado
