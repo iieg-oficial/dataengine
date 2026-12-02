@@ -3,6 +3,7 @@ import sys
 
 from sqlalchemy import create_engine, text
 
+from core.periodicidad.bases_extra import bases_extra_de, refrescar_bases_extra
 from core.periodicidad.sugerencias import sugerencias_de
 from core.utils.logger import Logger
 from core.utils.secretos import leer_secreto
@@ -24,9 +25,11 @@ def main() -> int:
             ).scalar()
         Logger.info(f'✅  layer_periodicity refreshed ({count} layers)')
 
+        extra_ok = _refresh_bases_extra(engine)
+
         escritas = _refresh_sugerencias(engine)
         Logger.info(f'✅  sugerencias de ficha actualizadas ({escritas} capas)')
-        return 0
+        return 0 if extra_ok else 1
     except Exception as exc:
         Logger.error(f'❌  Refresh fallo: {exc}')
         return 1
@@ -52,6 +55,17 @@ SET fecha_ultima_sugerida = :fecha,
     sugerencias_actualizadas_en = NOW()
 WHERE layer_key = :layer_key
 """
+
+
+def _refresh_bases_extra(engine) -> bool:
+    bases = bases_extra_de(os.getenv('PERIODICITY_EXTRA_DBS'))
+    try:
+        extra = refrescar_bases_extra(engine, bases)
+    except Exception as exc:
+        Logger.error(f'❌  Bases extra {bases} fallaron, se conservan sus filas: {exc}')
+        return False
+    Logger.info(f'✅  periodicidad de bases extra ({extra} capas)')
+    return True
 
 
 def _refresh_sugerencias(engine) -> int:

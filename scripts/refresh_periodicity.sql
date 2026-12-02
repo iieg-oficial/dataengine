@@ -114,7 +114,10 @@ BEGIN
         END;
     END LOOP;
 
-    DELETE FROM public.layer_periodicity;
+    DELETE FROM public.layer_periodicity lp
+    WHERE EXISTS (
+        SELECT 1 FROM pg_namespace ns WHERE ns.nspname = split_part(lp.layer_key, ':', 1)
+    );
     INSERT INTO public.layer_periodicity (layer_key, periodicity, date_column, updated_at)
     SELECT layer_key, periodicity, date_column, now()
     FROM _periodicity_batch;
