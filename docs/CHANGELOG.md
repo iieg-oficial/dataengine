@@ -6,6 +6,32 @@ El formato esta basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.
 y este proyecto se adhiere a [Versionado Semantico](https://semver.org/lang/es/). El versionado
 de `dataengine` es independiente del de MapaLab.
 
+## [No publicado]
+
+## [1.51.3] - 2026-12-02
+
+### Corregido
+
+- **Periodicidad de capas servidas desde otras bases.** Nueve workspaces de GeoServer en producción (`defunciones_inegi`, `participacion_ciudadana`, `denue`, `marginacion` y otros) leen de `mapalab_vmats`, no de dataengine, y `refresh_layer_periodicity()` solo recorre su propia base: no tenían periodicidad, el visor no mostraba el control de periodo y `latest` no resolvía. El job nocturno recorre además las bases de `PERIODICITY_EXTRA_DBS` (mismo servidor y usuario) con los mismos criterios y agrega sus filas a `public.layer_periodicity`. Si una base falla, se conservan sus filas de la corrida anterior.
+- `refresh_layer_periodicity()` solo borra las filas de esquemas que existen en dataengine; las de las bases extra las administra el job. Si un esquema existe en ambas, manda dataengine.
+- Variable nueva obligatoria en el `.env`: `PERIODICITY_EXTRA_DBS` (puede ir vacía). En producción, `mapalab_vmats`.
+
+## [1.51.2] - 2026-12-01
+
+### Corregido
+
+- **Nombres del contrato del ETL en la clave de municipio y la fecha.** Producción los renombró a mano entre el 2026-09-25 y el 2026-11-20 y el repo seguía describiendo los viejos. La `0061_cvegeo_municipio` deja una base vieja igual a producción y no hace nada donde ya están: `clave_geo`, `clave_municipio`, `cvegeo` y `cve_region` pasan a `cvegeo_municipio` / `cvegeo_region` en doce tablas de `mapa_base`, `economia`, `recursos_y_calidad_de_vida`, `salud` y `seguridad_y_proteccion_ciudadana`; las generadas de `cabeceras_municipales` y `espacios_publicos_y_lugares_recreativos` quedan planas; `limite_municipal` gana `cuadernillos`, y las 82 vistas materializadas temáticas publican `fecha_periodo_seleccion`, `cve_ent` y `cvegeo_municipio`. Las 27 que no traían la clave se reconstruyen con el join de producción. `mapalab.municipios` sigue exponiendo `clave_geo`.
+- `scripts/optimize_delitos_views.sql` con los nombres nuevos.
+- El precálculo del hexbin reconoce `fecha_periodo_seleccion` y `cvegeo_municipio`.
+
+## [1.51.1] - 2026-11-23
+
+### Cambiado
+
+- Imágenes base a Python 3.15 y Node 26. En jobs, `psycopg2-binary` 2.9.13 y `h3` 4.5.1, las primeras con ruedas para 3.15.
+- Proxy del socket de Docker en `dhi.io/nginx:1.31.9-alpine3.24`, la imagen hardened de mainline, en lugar de `nginx:1.30.6-alpine`.
+- PostGIS 3.7 (`postgis/postgis:18-3.7-alpine`) en la primaria y en el respaldo. Tras el deploy, `ALTER EXTENSION postgis UPDATE`.
+
 ## [1.51.0] - 2026-11-19
 
 ### Eliminado
