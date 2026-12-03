@@ -33,6 +33,7 @@ OGC_A_TIPO: dict[str, str] = {
 }
 
 TIMEOUT_SEGUNDOS = 30
+SONDEO_SEGUNDOS = 5
 
 
 def main() -> int:
@@ -46,12 +47,17 @@ def main() -> int:
         Logger.error('GEOSERVER_URL no configurada')
         return 1
 
+    if not _geoserver_responde(geoserver):
+        Logger.warning(f'⚠️  GeoServer no responde en {geoserver}: se omite la clasificacion')
+        return 0
+
     Logger.info('📐  Clasificando la geometria del catalogo de capas...')
     engine = create_engine(url)
     try:
-        with engine.begin() as conn:
+        with engine.connect() as conn:
             capas = _fetch_layers(conn)
-            tipos = _clasificar(capas, geoserver)
+        tipos = _clasificar(capas, geoserver)
+        with engine.begin() as conn:
             actualizadas = _guardar(conn, tipos)
             _borrar_cache(conn)
 
@@ -132,6 +138,15 @@ def _tipo_de_propiedades(propiedades: list[dict[str, Any]]) -> Optional[str]:
             if resto in OGC_A_TIPO:
                 return OGC_A_TIPO[resto]
     return None
+
+
+def _geoserver_responde(geoserver: str) -> bool:
+    url = f'{geoserver}/ows?{urlencode({"service": "WFS", "request": "GetCapabilities", "version": "2.0.0"})}'
+    try:
+        with urlopen(url, timeout=SONDEO_SEGUNDOS) as respuesta:
+            return respuesta.status == 200
+    except (URLError, OSError, ValueError):
+        return False
 
 
 def _describe_feature_type(geoserver: str, type_name: str) -> Optional[str]:
