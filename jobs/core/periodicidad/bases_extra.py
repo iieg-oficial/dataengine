@@ -39,7 +39,8 @@ WITH candidates AS (
            coalesce(col_description(c.oid, a.attnum), '') ILIKE '%mapalab\\:fecha%' AS by_comment,
            a.attname = 'fecha_periodo_seleccion'
                AND t.typname IN ('date', 'timestamp', 'timestamptz') AS by_contract,
-           a.attname = 'fecha' AS by_name
+           a.attname = 'fecha'
+               AND t.typname NOT IN ('int2', 'int4', 'int8', 'numeric', 'float4', 'float8') AS by_name
     FROM pg_attribute a
     JOIN pg_class c ON c.oid = a.attrelid
     JOIN pg_namespace n ON n.oid = c.relnamespace
