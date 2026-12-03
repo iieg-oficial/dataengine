@@ -8,6 +8,19 @@ de `dataengine` es independiente del de MapaLab.
 
 ## [No publicado]
 
+## [1.51.4] - 2026-12-03
+
+### Corregido
+
+- El backfill de geometrías de `make migrate` ya no deja una transacción abierta mientras consulta a
+  GeoServer: lee las capas, cierra la conexión, clasifica y escribe en una transacción corta. Antes
+  sondea GeoServer con 5 s de límite y, si no responde, sale con `exit 0` y un aviso. En producción
+  S4 no tiene salida a S3: cada capa esperaba 30 s y la sesión quedó `idle in transaction` 26 minutos
+  sobre `mapalab.layers`, bloqueando los `ALTER` del deploy de mapalab.
+- La periodicidad de bases extra ya no toma como fecha una columna `fecha` entera. En
+  `intensidad_migratoria` la columna guarda el año y el `::date` fallaba; registrarla daría un
+  selector de periodo cuyo filtro `CQL` tampoco funcionaría.
+
 ## [1.51.3] - 2026-12-02
 
 ### Corregido
