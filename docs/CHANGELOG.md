@@ -8,6 +8,15 @@ de `dataengine` es independiente del de MapaLab.
 
 ## [No publicado]
 
+## [1.51.5] - 2026-12-04
+
+### Corregido
+
+- El cron de `dataengine-jobs` ya recibe `PERIODICITY_EXTRA_DBS`. El `entrypoint.sh` no la copiaba a
+  `/etc/environment`: a las 03:00 `run_refresh_periodicity.py` corría sin bases extra y borraba las
+  filas de `mapalab_vmats`. Mortalidad y participación ciudadana perdían el selector de periodo al día
+  siguiente de cada corrida manual.
+
 ## [1.51.4] - 2026-12-03
 
 ### Corregido
