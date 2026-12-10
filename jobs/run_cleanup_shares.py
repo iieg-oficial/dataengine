@@ -9,6 +9,7 @@ from core.utils.secretos import leer_secreto
 
 
 SLIDING_WINDOW_DAYS = 30
+VENTANA_POR_ORIGEN = {'asistente': 7, 'evaluacion': 1}
 
 
 def main() -> int:
@@ -24,7 +25,7 @@ def main() -> int:
             sliding_deleted = conn.execute(text(f"""
                 DELETE FROM mapalab.map_shares
                 WHERE pinned_until IS NULL
-                  AND last_accessed_at < NOW() - INTERVAL '{SLIDING_WINDOW_DAYS} days'
+                  AND last_accessed_at < NOW() - make_interval(days => {_dias_por_origen()})
                 RETURNING id
             """)).rowcount
 
@@ -44,6 +45,11 @@ def main() -> int:
         return 1
     finally:
         engine.dispose()
+
+
+def _dias_por_origen() -> str:
+    casos = ' '.join(f"WHEN '{origen}' THEN {dias}" for origen, dias in VENTANA_POR_ORIGEN.items())
+    return f'CASE origen {casos} ELSE {SLIDING_WINDOW_DAYS} END'
 
 
 def _build_url() -> Optional[str]:
