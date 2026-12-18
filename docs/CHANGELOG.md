@@ -8,6 +8,13 @@ de `dataengine` es independiente del de MapaLab.
 
 ## [No publicado]
 
+## [1.51.6] - 2026-12-18
+
+### Corregido
+
+- `edoburu/pgbouncer` v1.26.1-p0 → v1.26.1-p1: CVEs HIGH de libpq, musl y zlib (Trivy).
+- `dhi.io/nginx` 1.31.9 → 1.31.11-alpine3.24: CVE-2026-107494 (OpenSSL, HIGH).
+
 ## [1.51.5] - 2026-12-04
 
 ### Corregido
